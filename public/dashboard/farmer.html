@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farmer Dashboard — HoneyChain</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="/"><span class="bee">🍯</span><span>Honey<span>Chain</span></span></a>
+    <div class="navbar-user">
+      <div>
+        <div class="user-name" id="nav-user-name"></div>
+        <div class="user-role" id="nav-user-role"></div>
+      </div>
+      <div class="user-avatar" id="nav-avatar">F</div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="layout-sidebar">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Dashboard</div>
+      <button class="sidebar-link active" data-section="overview" onclick="navigate('overview')">
+        <span class="icon">📊</span> Overview
+      </button>
+      <button class="sidebar-link" data-section="hives" onclick="navigate('hives')">
+        <span class="icon">🐝</span> My Hives
+      </button>
+      <button class="sidebar-link" data-section="batches" onclick="navigate('batches')">
+        <span class="icon">🍯</span> My Batches
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Actions</div>
+      <button class="sidebar-link" data-section="add-hive" onclick="navigate('add-hive')">
+        <span class="icon">➕</span> Register Hive
+      </button>
+      <button class="sidebar-link" data-section="add-batch" onclick="navigate('add-batch')">
+        <span class="icon">🆕</span> Create Batch
+      </button>
+      <button class="sidebar-link" data-section="iot" onclick="navigate('iot')">
+        <span class="icon">🛰️</span> IoT Monitor
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ── OVERVIEW ── -->
+    <div id="sec-overview">
+      <div class="page-header">
+        <h2>🧑‍🌾 Farmer Dashboard</h2>
+        <p>Manage your hives and honey batches</p>
+      </div>
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card"><div class="kpi-icon">🐝</div><div class="kpi-value" id="kpi-hives">—</div><div class="kpi-label">Total Hives</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🍯</div><div class="kpi-value" id="kpi-batches">—</div><div class="kpi-label">Total Batches</div></div>
+        <div class="kpi-card"><div class="kpi-icon">✅</div><div class="kpi-value" id="kpi-verified">—</div><div class="kpi-label">Lab Verified</div></div>
+        <div class="kpi-card"><div class="kpi-icon">⏳</div><div class="kpi-value" id="kpi-pending">—</div><div class="kpi-label">Lab Pending</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🏪</div><div class="kpi-value" id="kpi-retail">—</div><div class="kpi-label">Retail Ready</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Activity</h3></div>
+        <div id="recent-events"></div>
+      </div>
+    </div>
+
+    <!-- ── HIVES ── -->
+    <div id="sec-hives" style="display:none;">
+      <div class="page-header flex justify-between items-center">
+        <div><h2>🐝 My Hives</h2><p>Registered hives in your farm</p></div>
+        <button class="btn btn-primary btn-sm" onclick="navigate('add-hive')">+ Register Hive</button>
+      </div>
+      <div id="hives-list"></div>
+    </div>
+
+    <!-- ── BATCHES ── -->
+    <div id="sec-batches" style="display:none;">
+      <div class="page-header flex justify-between items-center">
+        <div><h2>🍯 My Batches</h2><p>All honey batches you have created</p></div>
+        <button class="btn btn-primary btn-sm" onclick="navigate('add-batch')">+ Create Batch</button>
+      </div>
+      <div id="batches-list"></div>
+    </div>
+
+    <!-- ── BATCH DETAIL ── -->
+    <div id="sec-batch-detail" style="display:none;">
+      <div class="page-header">
+        <button class="btn btn-ghost btn-sm mb-2" onclick="navigate('batches')">← Back to Batches</button>
+        <h2 id="detail-title">Batch Details</h2>
+      </div>
+      <div id="batch-detail-content"></div>
+    </div>
+
+    <!-- ── ADD HIVE ── -->
+    <div id="sec-add-hive" style="display:none;">
+      <div class="page-header">
+        <button class="btn btn-ghost btn-sm mb-2" onclick="navigate('hives')">← Back</button>
+        <h2>Register New Hive</h2>
+        <p>Add a hive to your farm</p>
+      </div>
+      <div class="card" style="max-width:600px;">
+        <form id="hive-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Hive Code *</label>
+              <input type="text" id="hc" class="form-control" placeholder="HIVE-KA-011" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location *</label>
+              <input type="text" id="hl" class="form-control" placeholder="Coorg, Karnataka" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Latitude</label>
+              <input type="number" id="hlat" class="form-control" placeholder="12.3375" step="any"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Longitude</label>
+              <input type="number" id="hlng" class="form-control" placeholder="75.8069" step="any"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Temperature (°C)</label>
+              <input type="number" id="htemp" class="form-control" placeholder="32.0" step="0.1" value="32.0"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Humidity (%)</label>
+              <input type="number" id="hhum" class="form-control" placeholder="65" step="0.1" value="65.0"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Colony Status</label>
+              <select id="hcol" class="form-control">
+                <option>Healthy</option><option>Moderate</option><option>Weak</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Disease Status</label>
+              <select id="hdis" class="form-control">
+                <option>Normal</option><option>Under Watch</option><option>Alert</option>
+              </select>
+            </div>
+          </div>
+          <div id="hive-form-msg"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="hive-submit-btn">Register Hive</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── ADD BATCH ── -->
+    <div id="sec-add-batch" style="display:none;">
+      <div class="page-header">
+        <button class="btn btn-ghost btn-sm mb-2" onclick="navigate('batches')">← Back</button>
+        <h2>Create Honey Batch</h2>
+        <p>Record a new honey harvest</p>
+      </div>
+      <div class="card" style="max-width:600px;">
+        <form id="batch-form">
+          <div class="form-group">
+            <label class="form-label">Hive *</label>
+            <select id="bf-hive" class="form-control" required></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Honey Type *</label>
+              <select id="bf-type" class="form-control" required>
+                <option value="">Select type</option>
+                <option>Wildflower</option><option>Mustard</option><option>Acacia</option>
+                <option>Sidr</option><option>Jamun</option><option>Tulsi</option>
+                <option>Eucalyptus</option><option>Litchi</option><option>Mountain Blossom</option>
+                <option>Desert Flower</option><option>Forest Honey</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Flower Source *</label>
+              <input type="text" id="bf-flower" class="form-control" placeholder="Wildflower — Coorg Forest" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Harvest Date *</label>
+              <input type="date" id="bf-date" class="form-control" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quantity (kg) *</label>
+              <input type="number" id="bf-qty" class="form-control" placeholder="25.5" step="0.1" min="0.1" required/>
+            </div>
+          </div>
+          <div id="batch-form-msg"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="batch-submit-btn">Create Batch + Generate QR</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── IoT MONITOR ── -->
+    <div id="sec-iot" style="display:none;">
+      <div class="page-header">
+        <h2>🛰️ Smart Hive Monitor</h2>
+        <p>Real-time hive telemetry — SIMULATED IoT DATA</p>
+      </div>
+      <div class="disclaimer-banner mb-3">
+        ℹ️ Data shown is simulated for SIH demonstration. Structured for future ESP32 hardware integration.
+      </div>
+      <div id="iot-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:16px;"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- BATCH DETAIL MODAL for QR -->
+<div class="modal-overlay" id="qr-modal">
+  <div class="modal" style="max-width:360px; text-align:center;">
+    <div class="modal-header">
+      <h3>📱 Batch QR Code</h3>
+      <button class="modal-close" onclick="closeModal('qr-modal')">✕</button>
+    </div>
+    <p class="text-sm text-muted mb-2" id="qr-batch-code"></p>
+    <div class="qr-container" style="margin:0 auto 16px;">
+      <img id="qr-img" src="" alt="QR Code" style="width:200px; height:200px;"/>
+    </div>
+    <p class="text-xs text-muted" id="qr-url"></p>
+    <a id="qr-verify-link" href="#" target="_blank" class="btn btn-primary btn-sm mt-1" style="margin-top:12px;">Open Consumer Page →</a>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+  requireAuth('farmer');
+  populateNavUser();
+
+  const SECTIONS = ['overview','hives','batches','batch-detail','add-hive','add-batch','iot'];
+  let hivesData = [], batchesData = [];
+
+  function navigate(section) {
+    SECTIONS.forEach(s => {
+      const el = document.getElementById('sec-'+s);
+      if (el) el.style.display = s === section ? 'block' : 'none';
+    });
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    const active = document.querySelector(`.sidebar-link[data-section="${section}"]`);
+    if (active) active.classList.add('active');
+    if (section === 'hives') loadHives();
+    if (section === 'batches') loadBatches();
+    if (section === 'add-batch') populateHiveSelect();
+    if (section === 'iot') loadIoT();
+    if (section === 'overview') loadOverview();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // ── Overview ────────────────────────────────────────────────
+  async function loadOverview() {
+    try {
+      const hives = await apiFetch('/hives');
+      const batches = await apiFetch('/batches');
+      hivesData = hives; batchesData = batches;
+
+      document.getElementById('kpi-hives').textContent = hives.length;
+      document.getElementById('kpi-batches').textContent = batches.length;
+      document.getElementById('kpi-verified').textContent = batches.filter(b => ['LAB_VERIFIED','PROCESSING','PROCESSED','DISTRIBUTED','RETAIL_READY'].includes(b.status)).length;
+      document.getElementById('kpi-pending').textContent = batches.filter(b => b.status === 'LAB_PENDING').length;
+      document.getElementById('kpi-retail').textContent = batches.filter(b => b.status === 'RETAIL_READY').length;
+
+      // Recent 5 batches as activity
+      const recent = batches.slice(0, 5);
+      document.getElementById('recent-events').innerHTML = recent.length === 0
+        ? emptyHTML('🍯', 'No batches yet', 'Create your first honey batch')
+        : `<div class="table-wrap"><table>
+            <thead><tr><th>Batch Code</th><th>Hive</th><th>Type</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>${recent.map(b => `<tr>
+              <td><strong>${b.batch_code}</strong></td>
+              <td>${b.hive_code}</td>
+              <td>${b.honey_type}</td>
+              <td>${statusBadge(b.status)}</td>
+              <td>${fmtDate(b.harvest_date)}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>`;
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  // ── Hives ────────────────────────────────────────────────────
+  async function loadHives() {
+    document.getElementById('hives-list').innerHTML = loadingHTML('Loading hives...');
+    try {
+      hivesData = await apiFetch('/hives');
+      if (hivesData.length === 0) {
+        document.getElementById('hives-list').innerHTML = emptyHTML('🐝', 'No hives registered', 'Register your first hive to get started.');
+        return;
+      }
+      document.getElementById('hives-list').innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px;">
+          ${hivesData.map(h => `
+            <div class="card">
+              <div class="flex justify-between items-center mb-2">
+                <h3 style="color:var(--honey-400);">🐝 ${h.hive_code}</h3>
+                <span class="badge ${h.colony_status === 'Healthy' ? 'badge-success' : h.colony_status === 'Moderate' ? 'badge-warning' : 'badge-danger'}">${h.colony_status}</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+                <div class="text-muted">🌡️ Temp</div><div>${h.temperature || '—'}°C</div>
+                <div class="text-muted">💧 Humidity</div><div>${h.humidity || '—'}%</div>
+                <div class="text-muted">🦠 Disease</div><div>${h.disease_status || 'Normal'}</div>
+                <div class="text-muted">📍 Location</div><div>${h.farmer_location || h.location || '—'}</div>
+              </div>
+              <div class="text-xs text-muted mt-2">Last inspection: ${fmtDateTime(h.last_inspection)}</div>
+            </div>
+          `).join('')}
+        </div>`;
+    } catch (e) {
+      document.getElementById('hives-list').innerHTML = emptyHTML('❌', 'Failed to load hives');
+      showToast(e.message, 'error');
+    }
+  }
+
+  // ── Batches ──────────────────────────────────────────────────
+  async function loadBatches() {
+    document.getElementById('batches-list').innerHTML = loadingHTML('Loading batches...');
+    try {
+      batchesData = await apiFetch('/batches');
+      if (batchesData.length === 0) {
+        document.getElementById('batches-list').innerHTML = emptyHTML('🍯', 'No batches yet', 'Create your first honey batch.');
+        return;
+      }
+      document.getElementById('batches-list').innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Batch Code</th><th>Hive</th><th>Type</th><th>Flower Source</th><th>Qty (kg)</th><th>Harvest Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>${batchesData.map(b => `<tr>
+            <td><strong>${b.batch_code}</strong></td>
+            <td>${b.hive_code}</td>
+            <td>${b.honey_type}</td>
+            <td>${b.flower_source}</td>
+            <td>${b.quantity}</td>
+            <td>${fmtDate(b.harvest_date)}</td>
+            <td>${statusBadge(b.status)}</td>
+            <td>
+              <button class="btn btn-ghost btn-sm" onclick="viewBatch(${b.id})">View</button>
+              <button class="btn btn-secondary btn-sm" onclick="showQR('${b.qr_token}','${b.batch_code}')">QR</button>
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch (e) {
+      document.getElementById('batches-list').innerHTML = emptyHTML('❌', 'Failed to load batches');
+      showToast(e.message, 'error');
+    }
+  }
+
+  // ── View Batch Detail ────────────────────────────────────────
+  async function viewBatch(id) {
+    navigate('batch-detail');
+    document.getElementById('batch-detail-content').innerHTML = loadingHTML('Loading batch details...');
+    try {
+      const data = await apiFetch(`/batches/${id}`);
+      document.getElementById('detail-title').textContent = `Batch ${data.batch_code}`;
+      document.getElementById('batch-detail-content').innerHTML = `
+        <div class="grid-2 mb-3">
+          <div class="card">
+            <div class="card-header"><h3>Batch Info</h3>${statusBadge(data.status)}</div>
+            <table style="width:100%; font-size:14px;"><tbody>
+              <tr><td class="text-muted">Batch Code</td><td><strong>${data.batch_code}</strong></td></tr>
+              <tr><td class="text-muted">Honey Type</td><td>${data.honey_type}</td></tr>
+              <tr><td class="text-muted">Flower Source</td><td>${data.flower_source}</td></tr>
+              <tr><td class="text-muted">Harvest Date</td><td>${fmtDate(data.harvest_date)}</td></tr>
+              <tr><td class="text-muted">Quantity</td><td>${data.quantity} kg</td></tr>
+              <tr><td class="text-muted">Hive</td><td>${data.hive_code}</td></tr>
+            </tbody></table>
+            <div class="mt-2"><button class="btn btn-secondary btn-sm" onclick="showQR('${data.qr_token}','${data.batch_code}')">📱 View QR Code</button></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Lab Test</h3></div>
+            ${data.lab_test ? `
+              <div class="alert ${data.lab_test.result === 'PASS' ? 'alert-success' : 'alert-danger'}">
+                ${data.lab_test.result === 'PASS' ? '✅ LABORATORY: PASSED' : '❌ LABORATORY: REJECTED'}
+              </div>
+              <table style="width:100%; font-size:14px;"><tbody>
+                <tr><td class="text-muted">Moisture</td><td>${data.lab_test.moisture}%</td></tr>
+                <tr><td class="text-muted">HMF</td><td>${data.lab_test.hmf} mg/kg</td></tr>
+                <tr><td class="text-muted">Sugar Profile</td><td>${data.lab_test.sugar_profile || '—'}</td></tr>
+                <tr><td class="text-muted">Adulteration</td><td>${data.lab_test.adulteration_status || '—'}</td></tr>
+                <tr><td class="text-muted">Lab</td><td>${data.lab_test.lab_name || '—'}</td></tr>
+              </tbody></table>` : `<p class="text-muted">Lab test pending.</p>`}
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-header"><h3>Supply Chain Timeline</h3></div>
+          ${renderTimeline(data.supply_chain)}
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>⛓ Blockchain Ledger</h3></div>
+          ${renderLedgerBlocks(data.ledger)}
+        </div>`;
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+
+  // ── QR Code ──────────────────────────────────────────────────
+  async function showQR(token, code) {
+    document.getElementById('qr-modal').classList.add('open');
+    document.getElementById('qr-batch-code').textContent = code;
+    document.getElementById('qr-img').src = '';
+    try {
+      const data = await apiFetch(`/qr/${token}`);
+      document.getElementById('qr-img').src = data.qr;
+      document.getElementById('qr-url').textContent = data.url;
+      document.getElementById('qr-verify-link').href = `/verify/${token}`;
+    } catch (e) { showToast('Failed to generate QR', 'error'); }
+  }
+
+  // ── Hive Form ────────────────────────────────────────────────
+  document.getElementById('hive-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('hive-submit-btn');
+    const msg = document.getElementById('hive-form-msg');
+    btn.disabled = true; btn.textContent = 'Registering...';
+    msg.innerHTML = '';
+    try {
+      await apiFetch('/hives', {
+        method: 'POST',
+        body: JSON.stringify({
+          hive_code: document.getElementById('hc').value,
+          location: document.getElementById('hl').value,
+          latitude: document.getElementById('hlat').value || null,
+          longitude: document.getElementById('hlng').value || null,
+          temperature: document.getElementById('htemp').value,
+          humidity: document.getElementById('hhum').value,
+          colony_status: document.getElementById('hcol').value,
+          disease_status: document.getElementById('hdis').value,
+        }),
+      });
+      showToast('Hive registered successfully!', 'success');
+      document.getElementById('hive-form').reset();
+      navigate('hives');
+    } catch (err) {
+      msg.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Register Hive';
+    }
+  });
+
+  // ── Populate hive select ─────────────────────────────────────
+  async function populateHiveSelect() {
+    try {
+      hivesData = await apiFetch('/hives');
+      const sel = document.getElementById('bf-hive');
+      sel.innerHTML = hivesData.length === 0
+        ? '<option value="">No hives — register one first</option>'
+        : hivesData.map(h => `<option value="${h.id}">${h.hive_code} — ${h.farmer_location || h.location || ''}</option>`).join('');
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  // ── Batch Form ───────────────────────────────────────────────
+  document.getElementById('batch-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('batch-submit-btn');
+    const msg = document.getElementById('batch-form-msg');
+    btn.disabled = true; btn.textContent = 'Creating...';
+    msg.innerHTML = '';
+    try {
+      const batch = await apiFetch('/batches', {
+        method: 'POST',
+        body: JSON.stringify({
+          hive_id: document.getElementById('bf-hive').value,
+          honey_type: document.getElementById('bf-type').value,
+          flower_source: document.getElementById('bf-flower').value,
+          harvest_date: document.getElementById('bf-date').value,
+          quantity: document.getElementById('bf-qty').value,
+        }),
+      });
+      showToast(`Batch ${batch.batch_code} created!`, 'success');
+      document.getElementById('batch-form').reset();
+      navigate('batches');
+    } catch (err) {
+      msg.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Create Batch + Generate QR';
+    }
+  });
+
+  // ── IoT Monitor ──────────────────────────────────────────────
+  async function loadIoT() {
+    document.getElementById('iot-grid').innerHTML = loadingHTML('Loading hive telemetry...');
+    try {
+      hivesData = await apiFetch('/hives');
+      if (hivesData.length === 0) {
+        document.getElementById('iot-grid').innerHTML = emptyHTML('🛰️', 'No hives to monitor');
+        return;
+      }
+      document.getElementById('iot-grid').innerHTML = hivesData.map(h => `
+        <div class="card" id="iot-${h.id}">
+          <div class="flex justify-between items-center mb-2">
+            <h3>🐝 ${h.hive_code}</h3>
+            <div class="iot-status online"><div class="iot-dot"></div>ONLINE</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+            <div style="text-align:center; background:var(--bg-input); border-radius:var(--radius-md); padding:12px;">
+              <div style="font-size:1.8rem; font-weight:800; color:var(--honey-400);">${Number(h.temperature).toFixed(1)}°C</div>
+              <div class="text-xs text-muted mt-1">Temperature</div>
+            </div>
+            <div style="text-align:center; background:var(--bg-input); border-radius:var(--radius-md); padding:12px;">
+              <div style="font-size:1.8rem; font-weight:800; color:#38bdf8;">${Number(h.humidity).toFixed(1)}%</div>
+              <div class="text-xs text-muted mt-1">Humidity</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:12px;">
+            <div><span class="text-muted">Colony: </span><span class="badge ${h.colony_status==='Healthy'?'badge-success':h.colony_status==='Moderate'?'badge-warning':'badge-danger'}">${h.colony_status}</span></div>
+            <div><span class="text-muted">Disease: </span><span>${h.disease_status}</span></div>
+          </div>
+          <div class="text-xs text-muted mb-2">Last inspection: ${fmtDateTime(h.last_inspection)}</div>
+          ${Number(h.temperature) > 36 || h.colony_status === 'Weak' ? '<div class="alert alert-warning">⚠️ Hive condition requires attention</div>' : ''}
+          <button class="btn btn-secondary btn-sm btn-block" onclick="simulateIoT(${h.id})">🔄 Simulate IoT Update</button>
+        </div>
+      `).join('');
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  async function simulateIoT(hiveId) {
+    try {
+      const updated = await apiFetch(`/hives/${hiveId}/iot-update`, { method: 'PUT', body: JSON.stringify({}) });
+      showToast('IoT data updated (simulated)', 'success');
+      loadIoT();
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  // Set today as default harvest date
+  document.getElementById('bf-date').value = new Date().toISOString().split('T')[0];
+
+  // Init
+  loadOverview();
+</script>
+</body>
+</html>

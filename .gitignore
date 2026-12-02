@@ -1,0 +1,6 @@
+node_modules/
+certs/
+*.db
+.env
+.env.*
+!.env.example

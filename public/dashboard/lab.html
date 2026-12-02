@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laboratory Dashboard — HoneyChain</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="/"><span class="bee">🍯</span><span>Honey<span>Chain</span></span></a>
+    <div class="navbar-user">
+      <div><div class="user-name" id="nav-user-name"></div><div class="user-role" id="nav-user-role"></div></div>
+      <div class="user-avatar" id="nav-avatar">L</div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="layout-sidebar">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Laboratory</div>
+      <button class="sidebar-link active" data-section="pending" onclick="navigate('pending')">
+        <span class="icon">⏳</span> Pending Tests
+      </button>
+      <button class="sidebar-link" data-section="history" onclick="navigate('history')">
+        <span class="icon">📋</span> Test History
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- PENDING -->
+    <div id="sec-pending">
+      <div class="page-header">
+        <h2>🧪 Laboratory Dashboard</h2>
+        <p>Batches awaiting laboratory verification</p>
+      </div>
+      <div id="pending-list"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="sec-history" style="display:none;">
+      <div class="page-header">
+        <h2>📋 Test History</h2>
+        <p>All previously tested batches</p>
+      </div>
+      <div id="history-list"></div>
+    </div>
+
+    <!-- TEST FORM -->
+    <div id="sec-test-form" style="display:none;">
+      <div class="page-header">
+        <button class="btn btn-ghost btn-sm mb-2" onclick="navigate('pending')">← Back to Pending</button>
+        <h2>Enter Lab Test Results</h2>
+        <div class="card" style="margin-top:8px; padding:12px; background:rgba(245,158,11,0.07);">
+          <strong id="tf-batch-code">—</strong>
+          <span class="text-muted text-sm"> · </span>
+          <span id="tf-honey-type" class="text-sm"></span>
+          <span class="text-muted text-sm"> · </span>
+          <span id="tf-farmer" class="text-sm text-muted"></span>
+        </div>
+      </div>
+      <div class="card" style="max-width:640px;">
+        <form id="lab-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Moisture Content (%) *</label>
+              <input type="number" id="lf-moisture" class="form-control" placeholder="18.5" step="0.1" min="0" max="100" required/>
+              <small class="text-muted text-xs">Standard: ≤ 20%</small>
+            </div>
+            <div class="form-group">
+              <label class="form-label">HMF (mg/kg) *</label>
+              <input type="number" id="lf-hmf" class="form-control" placeholder="22.0" step="0.1" min="0" required/>
+              <small class="text-muted text-xs">Standard: ≤ 40 mg/kg</small>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sugar Profile</label>
+            <input type="text" id="lf-sugar" class="form-control" placeholder="Fructose: 38%, Glucose: 32%, Sucrose: 5%"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Adulteration Status *</label>
+            <select id="lf-adult" class="form-control" required>
+              <option value="Not Detected">Not Detected</option>
+              <option value="Sugar Syrup Detected">Sugar Syrup Detected</option>
+              <option value="Rice Syrup Detected">Rice Syrup Detected</option>
+              <option value="Corn Syrup Detected">Corn Syrup Detected</option>
+              <option value="Multiple Adulterants Detected">Multiple Adulterants Detected</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Laboratory Name *</label>
+            <input type="text" id="lf-labname" class="form-control" placeholder="FSSAI Lab — Bengaluru" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes / Remarks</label>
+            <textarea id="lf-notes" class="form-control" placeholder="Additional observations..."></textarea>
+          </div>
+          <div id="lab-form-msg"></div>
+          <div class="flex gap-2">
+            <button type="button" id="approve-btn" class="btn btn-success" style="flex:1;" onclick="submitTest('approve')">✅ Approve Batch</button>
+            <button type="button" id="reject-btn" class="btn btn-danger"  style="flex:1;" onclick="submitTest('reject')">❌ Reject Batch</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+  requireAuth('lab');
+  populateNavUser();
+
+  let currentBatchId = null;
+
+  function navigate(section) {
+    ['pending','history','test-form'].forEach(s => {
+      const el = document.getElementById('sec-'+s);
+      if (el) el.style.display = s === section ? 'block' : 'none';
+    });
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    const active = document.querySelector(`.sidebar-link[data-section="${section}"]`);
+    if (active) active.classList.add('active');
+    if (section === 'pending') loadPending();
+    if (section === 'history') loadHistory();
+  }
+
+  async function loadPending() {
+    document.getElementById('pending-list').innerHTML = loadingHTML('Loading pending batches...');
+    try {
+      const batches = await apiFetch('/batches');
+      if (batches.length === 0) {
+        document.getElementById('pending-list').innerHTML = emptyHTML('✅', 'No pending tests', 'All batches have been tested.');
+        return;
+      }
+      document.getElementById('pending-list').innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Batch Code</th><th>Farmer</th><th>Hive</th><th>Type</th><th>Quantity</th><th>Harvest Date</th><th>Action</th></tr></thead>
+          <tbody>${batches.map(b => `<tr>
+            <td><strong>${b.batch_code}</strong></td>
+            <td>${b.farmer_name}</td>
+            <td>${b.hive_code}</td>
+            <td>${b.honey_type}</td>
+            <td>${b.quantity} kg</td>
+            <td>${fmtDate(b.harvest_date)}</td>
+            <td><button class="btn btn-primary btn-sm" onclick="openTestForm(${b.id},'${b.batch_code}','${b.honey_type}','${b.farmer_name}')">🧪 Enter Results</button></td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch (e) { document.getElementById('pending-list').innerHTML = emptyHTML('❌','Error loading batches'); showToast(e.message,'error'); }
+  }
+
+  async function loadHistory() {
+    document.getElementById('history-list').innerHTML = loadingHTML('Loading history...');
+    try {
+      const batches = await apiFetch('/batches?status=all');
+      // Get all non-pending batches
+      const allBatches = await apiFetch('/batches?status=LAB_VERIFIED');
+      const rejected   = await apiFetch('/batches?status=LAB_REJECTED');
+      const combined   = [...allBatches, ...rejected].sort((a,b) => b.id - a.id);
+      if (combined.length === 0) {
+        document.getElementById('history-list').innerHTML = emptyHTML('📋','No test history yet.');
+        return;
+      }
+      document.getElementById('history-list').innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Batch Code</th><th>Farmer</th><th>Type</th><th>Quantity</th><th>Status</th></tr></thead>
+          <tbody>${combined.map(b => `<tr>
+            <td><strong>${b.batch_code}</strong></td>
+            <td>${b.farmer_name}</td>
+            <td>${b.honey_type}</td>
+            <td>${b.quantity} kg</td>
+            <td>${statusBadge(b.status)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch (e) { showToast(e.message,'error'); }
+  }
+
+  function openTestForm(id, code, type, farmer) {
+    currentBatchId = id;
+    document.getElementById('tf-batch-code').textContent = code;
+    document.getElementById('tf-honey-type').textContent = type;
+    document.getElementById('tf-farmer').textContent = farmer;
+    document.getElementById('lab-form').reset();
+    document.getElementById('lab-form-msg').innerHTML = '';
+    navigate('test-form');
+  }
+
+  async function submitTest(action) {
+    if (!currentBatchId) return;
+    const msg = document.getElementById('lab-form-msg');
+    const approveBtn = document.getElementById('approve-btn');
+    const rejectBtn  = document.getElementById('reject-btn');
+
+    const payload = {
+      moisture: document.getElementById('lf-moisture').value,
+      hmf: document.getElementById('lf-hmf').value,
+      sugar_profile: document.getElementById('lf-sugar').value,
+      adulteration_status: document.getElementById('lf-adult').value,
+      lab_name: document.getElementById('lf-labname').value,
+      notes: document.getElementById('lf-notes').value,
+    };
+
+    if (!payload.moisture || !payload.hmf || !payload.lab_name) {
+      msg.innerHTML = '<div class="alert alert-warning">⚠️ Moisture, HMF and Lab Name are required.</div>';
+      return;
+    }
+
+    approveBtn.disabled = rejectBtn.disabled = true;
+    approveBtn.textContent = rejectBtn.textContent = 'Submitting...';
+    msg.innerHTML = '';
+
+    try {
+      await apiFetch(`/batches/${currentBatchId}/${action}`, { method: 'POST', body: JSON.stringify(payload) });
+      showToast(`Batch ${action === 'approve' ? 'approved ✅' : 'rejected ❌'} successfully.`, action === 'approve' ? 'success' : 'warning');
+      navigate('pending');
+    } catch (e) {
+      msg.innerHTML = `<div class="alert alert-danger">❌ ${e.message}</div>`;
+      approveBtn.disabled = rejectBtn.disabled = false;
+      approveBtn.textContent = '✅ Approve Batch';
+      rejectBtn.textContent  = '❌ Reject Batch';
+    }
+  }
+
+  loadPending();
+</script>
+</body>
+</html>

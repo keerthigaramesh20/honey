@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Honey Batch — HoneyChain</title>
+  <meta name="description" content="Verify the authenticity and traceability of your honey batch using HoneyChain's blockchain-based verification system."/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    body { background: var(--bg-primary); min-height: 100vh; }
+    .verify-header-bar {
+      background: rgba(15,17,23,0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .verify-brand { display:flex; align-items:center; gap:8px; font-family:'Poppins',sans-serif; font-weight:800; font-size:1.2rem; }
+    .verify-brand span { color: var(--honey-400); }
+    .verify-tagline { font-size:12px; color:var(--text-muted); }
+
+    .verify-container { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .info-row { display: flex; flex-direction: column; padding: 10px; background: var(--bg-input); border-radius: var(--radius-sm); }
+    .info-row .lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .info-row .val { font-size: 14px; font-weight: 600; }
+
+    .section-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 20px; }
+    .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+    .lab-result-box { border-radius: var(--radius-md); padding: 16px; margin-bottom: 14px; }
+    .lab-result-box.pass { background: var(--success-bg); border: 1px solid rgba(16,185,129,0.4); }
+    .lab-result-box.fail { background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.4); }
+    .lab-result-label { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
+    .lab-result-box.pass .lab-result-label { color: var(--success); }
+    .lab-result-box.fail .lab-result-label { color: var(--danger); }
+
+    .chain-step-verify {
+      display: flex; align-items: center; gap: 12px; padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .chain-step-verify:last-child { border-bottom: none; }
+    .step-icon-box {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .step-icon-box.done { background: var(--success-bg); border: 1px solid rgba(16,185,129,0.4); }
+    .step-icon-box.fail { background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.4); }
+    .step-icon-box.pending { background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+    .step-meta { flex: 1; }
+    .step-meta .step-title { font-size: 14px; font-weight: 600; }
+    .step-meta .step-info  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .step-status { font-size: 13px; font-weight: 600; }
+
+    .not-found-box { text-align: center; padding: 60px 24px; }
+    .not-found-box .icon { font-size: 4rem; margin-bottom: 16px; }
+
+    .footer-verify { text-align:center; padding: 24px; border-top: 1px solid var(--border); margin-top: 40px; }
+    .footer-verify p { font-size: 12px; color: var(--text-muted); }
+
+    @media (max-width: 520px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="verify-header-bar">
+  <div class="verify-brand">🍯 Honey<span>Chain</span></div>
+  <div class="verify-tagline">Authenticity &amp; Traceability Verification</div>
+</div>
+
+<div class="verify-container">
+
+  <!-- Loading state -->
+  <div id="loading-state" class="loading" style="padding:80px 0;">
+    <div class="spinner"></div>
+    <p>Verifying batch...</p>
+  </div>
+
+  <!-- Error state -->
+  <div id="error-state" style="display:none;" class="not-found-box">
+    <div class="icon">❌</div>
+    <h2>Invalid or Unknown Batch</h2>
+    <p style="color:var(--text-muted); margin:12px 0 24px;">This QR code is invalid, has expired, or the batch does not exist in the HoneyChain system.</p>
+    <a href="/" class="btn btn-secondary">← Back to HoneyChain</a>
+  </div>
+
+  <!-- Verify content -->
+  <div id="verify-content" style="display:none;">
+
+    <!-- Batch Header -->
+    <div style="text-align:center; padding:24px 0 20px;">
+      <div style="font-size:2.5rem; margin-bottom:8px;">🍯</div>
+      <h1 id="batch-title" class="gradient-text" style="font-size:1.6rem;"></h1>
+      <p id="batch-subtitle" style="color:var(--text-muted); font-size:14px;"></p>
+    </div>
+
+    <!-- Blockchain Integrity Badge -->
+    <div id="integrity-badge" class="mb-3"></div>
+
+    <!-- Lab Result -->
+    <div id="lab-result-box" class="mb-3"></div>
+
+    <!-- Batch Info -->
+    <div class="section-card">
+      <div class="section-title">🍯 Batch Information</div>
+      <div class="info-grid" id="batch-info-grid"></div>
+    </div>
+
+    <!-- Farmer & Hive -->
+    <div class="section-card">
+      <div class="section-title">🧑‍🌾 Source — Farmer &amp; Hive</div>
+      <div class="info-grid" id="farmer-info-grid"></div>
+    </div>
+
+    <!-- Lab Details -->
+    <div class="section-card" id="lab-section" style="display:none;">
+      <div class="section-title">🧪 Laboratory Test Results</div>
+      <div class="info-grid" id="lab-info-grid"></div>
+    </div>
+
+    <!-- Supply Chain -->
+    <div class="section-card">
+      <div class="section-title">🚚 Supply Chain Journey</div>
+      <div id="supply-chain-steps"></div>
+    </div>
+
+    <!-- Blockchain -->
+    <div class="section-card">
+      <div class="section-title">⛓ Blockchain Record Integrity</div>
+      <div id="blockchain-detail"></div>
+    </div>
+
+    <!-- SIH Disclaimer -->
+    <div class="disclaimer-banner mt-3">
+      ℹ️ HoneyChain is an SIH 2026 prototype — a proposed digital traceability layer for the honey industry. Ministry of MSME · SIH26021.
+    </div>
+  </div>
+</div>
+
+<div class="footer-verify">
+  <p>🍯 HoneyChain · From Hive to Shelf — Verified. · SIH 2026 Prototype · Ministry of MSME</p>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+  const EVENT_STAGES = [
+    { key: 'HARVESTED',    icon: '🌿', label: 'Harvested' },
+    { key: 'LAB_VERIFIED', icon: '🧪', label: 'Lab Verified' },
+    { key: 'PROCESSING',   icon: '⚙️', label: 'Processing' },
+    { key: 'PROCESSED',    icon: '🏭', label: 'Processed' },
+    { key: 'DISTRIBUTED',  icon: '🚚', label: 'Distributed' },
+    { key: 'RETAIL_READY', icon: '🏪', label: 'Retail Ready' },
+  ];
+
+  function infoRow(label, value) {
+    return `<div class="info-row"><div class="lbl">${label}</div><div class="val">${value || '—'}</div></div>`;
+  }
+
+  async function loadVerification() {
+    const token = window.location.pathname.split('/verify/')[1];
+    if (!token) { showError(); return; }
+
+    try {
+      const res = await fetch(`/api/verify/${token}`);
+      const data = await res.json();
+
+      if (!res.ok) { showError(); return; }
+
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('verify-content').style.display = 'block';
+
+      const { batch, hive, farmer, lab_test, supply_chain, blockchain } = data;
+
+      // Title
+      document.getElementById('batch-title').textContent = batch.batch_code;
+      document.getElementById('batch-subtitle').textContent = `${batch.honey_type} Honey · ${batch.flower_source}`;
+      document.title = `${batch.batch_code} — HoneyChain Verification`;
+
+      // Integrity badge
+      const integ = blockchain;
+      document.getElementById('integrity-badge').innerHTML = integ.valid
+        ? `<div class="integrity-badge valid">✅ RECORD INTEGRITY VERIFIED — All blockchain records are intact and unmodified.</div>`
+        : `<div class="integrity-badge invalid">🚨 WARNING: BATCH INTEGRITY COULD NOT BE VERIFIED. Some digital records may have been modified. Block #${integ.failedBlock} is suspect.</div>`;
+
+      // Lab result
+      if (lab_test) {
+        document.getElementById('lab-result-box').innerHTML = batch.status === 'LAB_REJECTED'
+          ? `<div class="lab-result-box fail"><div class="lab-result-label">❌ LABORATORY RESULT: REJECTED</div><div style="font-size:13px; color:var(--danger);">This batch failed quality standards. ${lab_test.notes || ''}</div></div>`
+          : `<div class="lab-result-box pass"><div class="lab-result-label">✅ LABORATORY: PASSED</div><div style="font-size:13px; color:var(--success);">This batch has been tested and approved by ${lab_test.lab_name || 'an authorized laboratory'}.</div></div>`;
+      } else {
+        document.getElementById('lab-result-box').innerHTML = `<div class="alert alert-warning">⏳ Laboratory testing is pending for this batch.</div>`;
+      }
+
+      // Batch info
+      document.getElementById('batch-info-grid').innerHTML = [
+        infoRow('Batch ID', batch.batch_code),
+        infoRow('Honey Type', batch.honey_type),
+        infoRow('Flower Source', batch.flower_source),
+        infoRow('Harvest Date', fmtDate(batch.harvest_date)),
+        infoRow('Quantity', batch.quantity + ' kg'),
+        infoRow('Status', batch.status?.replace(/_/g,' ')),
+      ].join('');
+
+      // Farmer & hive
+      document.getElementById('farmer-info-grid').innerHTML = [
+        infoRow('Farmer', farmer.name),
+        infoRow('Farmer Code', farmer.farmer_code),
+        infoRow('Farm Location', farmer.location),
+        infoRow('Hive', hive.hive_code),
+        infoRow('Hive Coordinates', hive.latitude && hive.longitude ? `${Number(hive.latitude).toFixed(4)}, ${Number(hive.longitude).toFixed(4)}` : '—'),
+        infoRow('Colony Status', hive.colony_status),
+      ].join('');
+
+      // Lab details
+      if (lab_test) {
+        document.getElementById('lab-section').style.display = 'block';
+        document.getElementById('lab-info-grid').innerHTML = [
+          infoRow('Moisture Content', lab_test.moisture + '%'),
+          infoRow('HMF (mg/kg)', lab_test.hmf),
+          infoRow('Sugar Profile', lab_test.sugar_profile),
+          infoRow('Adulteration', lab_test.adulteration_status),
+          infoRow('Laboratory', lab_test.lab_name),
+          infoRow('Test Date', fmtDate(lab_test.tested_at)),
+        ].join('');
+      }
+
+      // Supply chain steps
+      const eventTypes = supply_chain.map(e => e.event_type);
+      document.getElementById('supply-chain-steps').innerHTML = EVENT_STAGES.map(stage => {
+        const event = supply_chain.find(e => e.event_type === stage.key);
+        const isDone = !!event;
+        const isFail = stage.key === 'LAB_VERIFIED' && eventTypes.includes('LAB_REJECTED');
+        const cls = isFail ? 'fail' : isDone ? 'done' : 'pending';
+        return `<div class="chain-step-verify">
+          <div class="step-icon-box ${cls}">${stage.icon}</div>
+          <div class="step-meta">
+            <div class="step-title">${stage.label}</div>
+            ${event ? `<div class="step-info">
+              ${event.actor_name ? `👤 ${event.actor_name} · ` : ''}
+              ${event.location ? `📍 ${event.location} · ` : ''}
+              🕒 ${fmtDateTime(event.timestamp)}
+            </div>` : '<div class="step-info text-muted">Not yet completed</div>'}
+            ${event && event.description ? `<div class="step-info" style="margin-top:2px; color:var(--text-secondary);">${event.description}</div>` : ''}
+          </div>
+          <div class="step-status ${isFail?'text-danger':isDone?'text-success':'text-muted'}">${isFail?'❌':isDone?'✅':'○'}</div>
+        </div>`;
+      }).join('');
+
+      // Blockchain detail
+      const blocks = blockchain.blocks || [];
+      document.getElementById('blockchain-detail').innerHTML = blocks.length === 0
+        ? '<p class="text-muted">No ledger blocks found.</p>'
+        : `<div style="margin-bottom:10px; font-size:13px; color:var(--text-muted);">${blocks.length} records on ledger · ${integ.valid?'✅ All hashes verified':'🚨 Hash mismatch detected'}</div>
+          ${blocks.map(b=>`
+            <div style="background:var(--bg-input); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div><span class="badge badge-neutral" style="margin-right:8px;">Block #${b.block_number}</span><strong style="font-size:13px;">${b.event_type.replace(/_/g,' ')}</strong></div>
+                <span class="text-xs text-muted">${fmtDate(b.timestamp)}</span>
+              </div>
+              <div class="hash-display" style="font-size:10px;">${b.current_hash}</div>
+            </div>`).join('')}`;
+
+    } catch(err) {
+      console.error(err);
+      showError();
+    }
+  }
+
+  function showError() {
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('error-state').style.display = 'block';
+  }
+
+  loadVerification();
+</script>
+</body>
+</html>

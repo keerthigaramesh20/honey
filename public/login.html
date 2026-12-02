@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — HoneyChain</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh;
+           background: radial-gradient(ellipse at 50% 20%, rgba(245,158,11,0.1) 0%, transparent 60%), var(--bg-primary); }
+    .login-wrap { width:100%; max-width:420px; padding:24px; }
+    .login-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-xl); padding:40px; }
+    .login-header { text-align:center; margin-bottom:32px; }
+    .login-logo { font-size:3rem; margin-bottom:8px; }
+    .login-header h1 { font-size:1.8rem; }
+    .login-header p  { font-size:13px; margin-top:6px; }
+    .demo-creds { background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.2); border-radius:var(--radius-md);
+                  padding:14px 16px; margin-bottom:24px; font-size:12px; }
+    .demo-creds h4 { color:var(--honey-400); font-size:12px; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em; }
+    .demo-creds .cred-row { display:flex; justify-content:space-between; padding:3px 0; color:var(--text-secondary); border-bottom:1px solid rgba(255,255,255,0.04); }
+    .demo-creds .cred-row:last-child { border-bottom:none; }
+    .demo-creds .role { color:var(--text-muted); font-size:11px; }
+    .quick-login { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:24px; }
+    .quick-btn { flex:1; min-width:calc(50% - 3px); padding:8px 10px; font-size:12px; text-align:center; border-radius:var(--radius-md);
+                 background:var(--bg-input); border:1px solid var(--border); color:var(--text-secondary); cursor:pointer; transition:var(--transition); font-family:inherit; }
+    .quick-btn:hover { background:rgba(245,158,11,0.1); border-color:var(--honey-700); color:var(--honey-400); }
+    #error-msg { display:none; }
+    .back-link { text-align:center; margin-top:20px; font-size:13px; }
+  </style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">🍯</div>
+      <h1 class="gradient-text">HoneyChain</h1>
+      <p class="text-muted">SIH 2026 · Ministry of MSME · SIH26021</p>
+    </div>
+
+    <!-- Quick Login Buttons -->
+    <div class="demo-creds">
+      <h4>🔑 Demo Quick Login</h4>
+      <div class="quick-login">
+        <button class="quick-btn" onclick="quickLogin('farmer@demo.com')">🧑‍🌾 Farmer</button>
+        <button class="quick-btn" onclick="quickLogin('lab@demo.com')">🧪 Laboratory</button>
+        <button class="quick-btn" onclick="quickLogin('processor@demo.com')">🏭 Processor</button>
+        <button class="quick-btn" onclick="quickLogin('distributor@demo.com')">🚚 Distributor</button>
+        <button class="quick-btn" onclick="quickLogin('retailer@demo.com')">🏪 Retailer</button>
+        <button class="quick-btn" onclick="quickLogin('admin@demo.com')">🏛️ Admin</button>
+      </div>
+      <div class="cred-row"><span>Password for all accounts:</span><span style="color:var(--honey-400); font-weight:700;">Demo@1234</span></div>
+    </div>
+
+    <div id="error-msg" class="alert alert-danger">
+      <span>⚠️</span><span id="error-text">Invalid credentials.</span>
+    </div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="your@email.com" required autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" class="form-control" placeholder="Demo@1234" required autocomplete="current-password"/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">
+        Sign In →
+      </button>
+    </form>
+
+    <div class="back-link">
+      <a href="/">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ROLE_ROUTES = {
+    farmer: '/dashboard/farmer',
+    lab: '/dashboard/lab',
+    processor: '/dashboard/processor',
+    distributor: '/dashboard/distributor',
+    retailer: '/dashboard/retailer',
+    admin: '/dashboard/admin',
+  };
+
+  // If already logged in, redirect
+  const existingToken = localStorage.getItem('hc_token');
+  const existingUser  = JSON.parse(localStorage.getItem('hc_user') || 'null');
+  if (existingToken && existingUser) {
+    window.location.href = ROLE_ROUTES[existingUser.role] || '/';
+  }
+
+  function quickLogin(email) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = 'Demo@1234';
+    document.getElementById('login-form').dispatchEvent(new Event('submit'));
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    const errDiv = document.getElementById('error-msg');
+    const errText = document.getElementById('error-text');
+
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    errDiv.style.display = 'none';
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errText.textContent = data.error || 'Login failed.';
+        errDiv.style.display = 'flex';
+      } else {
+        localStorage.setItem('hc_token', data.token);
+        localStorage.setItem('hc_user', JSON.stringify(data.user));
+        window.location.href = ROLE_ROUTES[data.user.role] || '/';
+      }
+    } catch (err) {
+      errText.textContent = 'Network error. Is the server running?';
+      errDiv.style.display = 'flex';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign In →';
+    }
+  });
+</script>
+</body>
+</html>

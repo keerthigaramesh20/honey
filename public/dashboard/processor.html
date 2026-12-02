@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Processor Dashboard — HoneyChain</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="/"><span class="bee">🍯</span><span>Honey<span>Chain</span></span></a>
+    <div class="navbar-user">
+      <div><div class="user-name" id="nav-user-name"></div><div class="user-role" id="nav-user-role"></div></div>
+      <div class="user-avatar" id="nav-avatar">P</div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+<div class="layout-sidebar">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Processor</div>
+      <button class="sidebar-link active" data-section="eligible" onclick="navigate('eligible')"><span class="icon">✅</span> Eligible Batches</button>
+      <button class="sidebar-link" data-section="processing" onclick="navigate('processing')"><span class="icon">⚙️</span> In Processing</button>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div id="sec-eligible">
+      <div class="page-header"><h2>🏭 Processor Dashboard</h2><p>Lab-verified batches ready for processing</p></div>
+      <div id="eligible-list"></div>
+    </div>
+    <div id="sec-processing" style="display:none;">
+      <div class="page-header"><h2>⚙️ In Processing</h2><p>Batches currently being processed</p></div>
+      <div id="processing-list"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Action Modal -->
+<div class="modal-overlay" id="action-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Process Batch</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p class="text-muted text-sm mb-3" id="modal-batch-info"></p>
+    <div class="form-group">
+      <label class="form-label">Processing Facility Location</label>
+      <input type="text" id="modal-location" class="form-control" placeholder="NatureFresh Facility — Mysuru"/>
+    </div>
+    <div id="modal-msg"></div>
+    <div class="flex gap-2">
+      <button class="btn btn-secondary" style="flex:1;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" id="modal-confirm-btn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+  requireAuth('processor');
+  populateNavUser();
+  let currentBatch = null, currentAction = null;
+
+  function navigate(section) {
+    ['eligible','processing'].forEach(s => {
+      document.getElementById('sec-'+s).style.display = s===section?'block':'none';
+    });
+    document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+    document.querySelector(`.sidebar-link[data-section="${section}"]`)?.classList.add('active');
+    if (section==='eligible') loadEligible();
+    if (section==='processing') loadProcessing();
+  }
+
+  function closeModal() { document.getElementById('action-modal').classList.remove('open'); }
+
+  async function loadEligible() {
+    document.getElementById('eligible-list').innerHTML = loadingHTML();
+    try {
+      const batches = await apiFetch('/batches?status=LAB_VERIFIED');
+      renderBatchTable('eligible-list', batches, [
+        { label: '▶ Start Processing', cls: 'btn-primary', action: (b) => openModal(b, 'process') }
+      ], 'No lab-verified batches ready for processing.');
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  async function loadProcessing() {
+    document.getElementById('processing-list').innerHTML = loadingHTML();
+    try {
+      const batches = await apiFetch('/batches?status=PROCESSING');
+      renderBatchTable('processing-list', batches, [
+        { label: '✅ Complete Processing', cls: 'btn-success', action: (b) => openModal(b, 'complete-processing') }
+      ], 'No batches currently in processing.');
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  function renderBatchTable(containerId, batches, actions, emptyMsg) {
+    if (batches.length===0) { document.getElementById(containerId).innerHTML = emptyHTML('🏭', emptyMsg); return; }
+    document.getElementById(containerId).innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>Batch Code</th><th>Farmer</th><th>Hive</th><th>Type</th><th>Quantity</th><th>Harvest Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${batches.map(b=>`<tr>
+          <td><strong>${b.batch_code}</strong></td>
+          <td>${b.farmer_name}</td><td>${b.hive_code}</td>
+          <td>${b.honey_type}</td><td>${b.quantity} kg</td>
+          <td>${fmtDate(b.harvest_date)}</td><td>${statusBadge(b.status)}</td>
+          <td>${actions.map(a=>`<button class="btn ${a.cls} btn-sm" onclick="(${a.action.toString()})(${JSON.stringify(b)})">${a.label}</button>`).join(' ')}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  }
+
+  function openModal(batch, action) {
+    currentBatch = batch; currentAction = action;
+    document.getElementById('modal-title').textContent = action==='process'?'Start Processing':'Complete Processing';
+    document.getElementById('modal-batch-info').textContent = `${batch.batch_code} · ${batch.honey_type} · ${batch.quantity} kg`;
+    document.getElementById('modal-location').value = '';
+    document.getElementById('modal-msg').innerHTML = '';
+    document.getElementById('modal-confirm-btn').textContent = action==='process'?'Start Processing':'Complete';
+    document.getElementById('action-modal').classList.add('open');
+  }
+
+  async function confirmAction() {
+    if (!currentBatch) return;
+    const btn = document.getElementById('modal-confirm-btn');
+    btn.disabled=true; btn.textContent='Processing...';
+    try {
+      await apiFetch(`/batches/${currentBatch.id}/${currentAction}`, {
+        method:'POST', body: JSON.stringify({ location: document.getElementById('modal-location').value })
+      });
+      showToast('Action completed successfully!', 'success');
+      closeModal();
+      navigate(currentAction==='process'?'processing':'eligible');
+    } catch(e) {
+      document.getElementById('modal-msg').innerHTML=`<div class="alert alert-danger">❌ ${e.message}</div>`;
+      btn.disabled=false; btn.textContent='Confirm';
+    }
+  }
+
+  loadEligible();
+</script>
+</body>
+</html>

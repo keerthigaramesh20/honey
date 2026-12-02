@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HoneyChain — From Hive to Shelf, Verified | SIH 2026</title>
+  <meta name="description" content="HoneyChain is a blockchain-based honey traceability and smart beekeeping management system for SIH 2026, Ministry of MSME."/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    .honeycomb-bg {
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'%3E%3Cpolygon points='30,2 58,17 58,47 30,62 2,47 2,17' fill='none' stroke='%23f59e0b08' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 60px 52px;
+      opacity: 0.6;
+    }
+    .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .particle {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: var(--honey-500); opacity: 0;
+      animation: float-up 8s infinite;
+    }
+    @keyframes float-up {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-20px) scale(1.5); opacity: 0; }
+    }
+    .chain-step {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 20px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      min-width: 90px;
+      transition: var(--transition);
+    }
+    .chain-step:hover { border-color: var(--honey-600); transform: translateY(-4px); box-shadow: var(--shadow-glow); }
+    .chain-step .icon { font-size: 2rem; }
+    .chain-step .lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .chain-arrow { color: var(--honey-700); font-size: 1.2rem; align-self: center; }
+    .role-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      text-align: center; transition: var(--transition);
+    }
+    .role-card:hover { border-color: var(--honey-700); }
+    .role-card .icon { font-size: 2rem; }
+    .role-card h4 { font-size: 14px; }
+    .role-card p  { font-size: 12px; }
+    .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+    footer { background: var(--bg-secondary); border-top: 1px solid var(--border); padding: 32px 0; text-align: center; }
+    footer p { font-size: 13px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="/">
+      <span class="bee">🍯</span>
+      <span>Honey<span>Chain</span></span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a class="nav-link" href="#problem">Problem</a></li>
+      <li><a class="nav-link" href="#solution">Solution</a></li>
+      <li><a class="nav-link" href="#how">How It Works</a></li>
+      <li><a class="nav-link" href="#roles">Roles</a></li>
+    </ul>
+    <a href="/login" class="btn btn-primary btn-sm">Login →</a>
+  </div>
+</nav>
+
+<!-- ── HERO ───────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="honeycomb-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🏆 Smart India Hackathon 2026 · SIH26021 · Ministry of MSME</div>
+    <h1 class="gradient-text">HoneyChain</h1>
+    <p class="tagline">From Hive to Shelf — Verified.</p>
+    <p>A tamper-evident honey traceability and smart beekeeping platform connecting farmers, laboratories, supply-chain stakeholders, government and consumers through a SHA-256 hash-linked ledger.</p>
+    <div class="hero-actions">
+      <a href="/login" class="btn btn-primary btn-lg">Enter Dashboard →</a>
+      <a href="/verify/demo-qr-token-0001-complete" class="btn btn-secondary btn-lg">Scan Demo QR 📱</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ───────────────────────────────────────── -->
+<section class="section" id="how">
+  <div class="container">
+    <h2 class="section-title gradient-text">How HoneyChain Works</h2>
+    <p class="section-sub">Every honey batch gets a tamper-evident digital identity from hive to consumer shelf.</p>
+
+    <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:40px 0;">
+      <div class="chain-step"><div class="icon">🐝</div><div class="lbl">Hive</div></div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step"><div class="icon">🍯</div><div class="lbl">Harvest</div></div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step"><div class="icon">🧪</div><div class="lbl">Lab Test</div></div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step"><div class="icon">🏭</div><div class="lbl">Processing</div></div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step"><div class="icon">🚚</div><div class="lbl">Distribution</div></div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step"><div class="icon">🏪</div><div class="lbl">Retail</div></div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step"><div class="icon">📱</div><div class="lbl">Consumer</div></div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>SHA-256 Hash Ledger</h3>
+        <p>Every supply-chain event is recorded as a cryptographically linked block. Any tampering is immediately detectable — the hash chain breaks.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧪</div>
+        <h3>FSSAI Lab Verification</h3>
+        <p>Laboratory technicians test moisture, HMF levels, sugar profile and adulteration status before the batch can proceed further.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>QR Consumer Verification</h3>
+        <p>Every approved batch gets a unique QR code. Consumers scan to see the complete provenance — farmer, hive, lab results, blockchain status.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛰️</div>
+        <h3>Smart Hive IoT</h3>
+        <p>Hive temperature, humidity, colony status and disease alerts are tracked. Structured for future ESP32 sensor integration.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏛️</div>
+        <h3>Government Dashboard</h3>
+        <p>Nationwide visibility — real KPIs, regional statistics, batch monitoring, and instant blockchain integrity verification.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Tamper Detection</h3>
+        <p>If any record in the ledger is modified, the SHA-256 hash mismatch is instantly detected and displayed as a critical alert.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROBLEM ────────────────────────────────────────────── -->
+<section class="section" id="problem">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <h2 class="gradient-text mb-2">The Problem</h2>
+        <p class="mb-3">India's honey industry faces serious challenges affecting farmers, consumers and regulators alike.</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card" style="padding:16px;">
+            <h4 style="color:var(--danger); margin-bottom:4px;">❌ Honey Adulteration</h4>
+            <p class="text-sm">Sugar syrups, rice syrup and other adulterants are mixed with honey, devaluing genuine produce and harming consumers.</p>
+          </div>
+          <div class="card" style="padding:16px;">
+            <h4 style="color:var(--danger); margin-bottom:4px;">❌ No Traceability</h4>
+            <p class="text-sm">Consumers and regulators cannot trace honey back to its source hive, farmer, or geographic origin.</p>
+          </div>
+          <div class="card" style="padding:16px;">
+            <h4 style="color:var(--danger); margin-bottom:4px;">❌ Fragmented Records</h4>
+            <p class="text-sm">Supply-chain records are paper-based, scattered across actors, and easily falsified or lost.</p>
+          </div>
+          <div class="card" style="padding:16px;">
+            <h4 style="color:var(--danger); margin-bottom:4px;">❌ No Hive Visibility</h4>
+            <p class="text-sm">There is no real-time monitoring of hive health, disease outbreaks, or production conditions.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2 class="gradient-text mb-2">The Solution</h2>
+        <p class="mb-3">HoneyChain creates a unified digital trust layer for the entire honey value chain.</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card" style="padding:16px; border-color: rgba(16,185,129,0.3);">
+            <h4 style="color:var(--success); margin-bottom:4px;">✅ Digital Batch Identity</h4>
+            <p class="text-sm">Every batch gets a unique code (HC-2026-XXXX) linked to a specific hive and farmer from day one.</p>
+          </div>
+          <div class="card" style="padding:16px; border-color: rgba(16,185,129,0.3);">
+            <h4 style="color:var(--success); margin-bottom:4px;">✅ Lab Verification</h4>
+            <p class="text-sm">Only lab-approved batches progress through the supply chain. Failed batches are permanently flagged.</p>
+          </div>
+          <div class="card" style="padding:16px; border-color: rgba(16,185,129,0.3);">
+            <h4 style="color:var(--success); margin-bottom:4px;">✅ Tamper-Evident Ledger</h4>
+            <p class="text-sm">SHA-256 hash chaining ensures any modification to historical records is immediately detected and alerted.</p>
+          </div>
+          <div class="card" style="padding:16px; border-color: rgba(16,185,129,0.3);">
+            <h4 style="color:var(--success); margin-bottom:4px;">✅ Consumer QR Verification</h4>
+            <p class="text-sm">Any consumer can scan a QR on the honey jar and instantly see full provenance and blockchain integrity status.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ROLES ──────────────────────────────────────────────── -->
+<section class="section" id="roles">
+  <div class="container">
+    <h2 class="section-title gradient-text">Platform Roles</h2>
+    <p class="section-sub">HoneyChain serves every actor in the honey value chain with purpose-built dashboards.</p>
+    <div class="roles-grid">
+      <div class="role-card"><div class="icon">🧑‍🌾</div><h4>Farmer</h4><p>Register hives, create batches, view status</p></div>
+      <div class="role-card"><div class="icon">🧪</div><h4>Laboratory</h4><p>Test batches, enter results, approve/reject</p></div>
+      <div class="role-card"><div class="icon">🏭</div><h4>Processor</h4><p>Process lab-verified batches</p></div>
+      <div class="role-card"><div class="icon">🚚</div><h4>Distributor</h4><p>Record dispatch and distribution</p></div>
+      <div class="role-card"><div class="icon">🏪</div><h4>Retailer</h4><p>Mark batches as retail-ready</p></div>
+      <div class="role-card"><div class="icon">🏛️</div><h4>Government</h4><p>Full visibility, blockchain verification, analytics</p></div>
+      <div class="role-card"><div class="icon">📱</div><h4>Consumer</h4><p>Scan QR — no login needed</p></div>
+    </div>
+    <div style="text-align:center; margin-top:40px;">
+      <div class="disclaimer-banner" style="display:inline-flex; margin-bottom:24px;">
+        ℹ️ HoneyChain is an SIH 2026 prototype — a proposed digital trust layer for honey traceability. Not yet deployed by government.
+      </div>
+      <br/>
+      <a href="/login" class="btn btn-primary btn-lg">Enter Platform →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>🍯 <strong>HoneyChain</strong> — SIH 2026 Prototype · Problem Statement SIH26021 · Ministry of MSME</p>
+    <p style="margin-top:8px;">From Hive to Shelf — Verified. · Built with SHA-256 tamper-evident ledger technology.</p>
+  </div>
+</footer>
+
+<script>
+  // Particle effect
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 8 + 's';
+    p.style.animationDuration = (6 + Math.random() * 6) + 's';
+    p.style.width = p.style.height = (3 + Math.random() * 5) + 'px';
+    container.appendChild(p);
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>

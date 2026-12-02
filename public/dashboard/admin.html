@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — HoneyChain</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="/"><span class="bee">🍯</span><span>Honey<span>Chain</span></span></a>
+    <div class="navbar-user">
+      <div><div class="user-name" id="nav-user-name"></div><div class="user-role" id="nav-user-role"></div></div>
+      <div class="user-avatar" id="nav-avatar">A</div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="layout-sidebar">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Government / Admin</div>
+      <button class="sidebar-link active" data-section="overview" onclick="navigate('overview')"><span class="icon">📊</span> Overview</button>
+      <button class="sidebar-link" data-section="batches" onclick="navigate('batches')"><span class="icon">🍯</span> Batch Monitor</button>
+      <button class="sidebar-link" data-section="farmers" onclick="navigate('farmers')"><span class="icon">🧑‍🌾</span> Farmers</button>
+      <button class="sidebar-link" data-section="hives" onclick="navigate('hives')"><span class="icon">🐝</span> Hives</button>
+      <button class="sidebar-link" data-section="ledger" onclick="navigate('ledger')"><span class="icon">⛓</span> Blockchain Ledger</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ── OVERVIEW ── -->
+    <div id="sec-overview">
+      <div class="page-header"><h2>🏛️ Government / Admin Dashboard</h2><p>MSME Ministry — HoneyChain Platform Overview</p></div>
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card"><div class="kpi-icon">🧑‍🌾</div><div class="kpi-value" id="k-farmers">—</div><div class="kpi-label">Registered Farmers</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🐝</div><div class="kpi-value" id="k-hives">—</div><div class="kpi-label">Active Hives</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🍯</div><div class="kpi-value" id="k-batches">—</div><div class="kpi-label">Total Batches</div></div>
+        <div class="kpi-card"><div class="kpi-icon">✅</div><div class="kpi-value" id="k-verified">—</div><div class="kpi-label">Lab Verified</div></div>
+        <div class="kpi-card"><div class="kpi-icon">❌</div><div class="kpi-value" id="k-rejected">—</div><div class="kpi-label">Lab Rejected</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🏪</div><div class="kpi-value" id="k-retail">—</div><div class="kpi-label">Retail Ready</div></div>
+        <div class="kpi-card"><div class="kpi-icon">⛓</div><div class="kpi-value" id="k-blocks">—</div><div class="kpi-label">Ledger Blocks</div></div>
+      </div>
+
+      <!-- Blockchain Health Banner -->
+      <div class="card mb-3" id="blockchain-health-card">
+        <div class="card-header">
+          <h3>⛓ Blockchain Health</h3>
+          <button class="btn btn-primary btn-sm" onclick="verifyBlockchain()">🔍 Verify Integrity</button>
+        </div>
+        <div id="blockchain-health-status" class="loading"><div class="spinner"></div></div>
+      </div>
+
+      <!-- Regional Stats -->
+      <div class="card mb-3">
+        <div class="card-header"><h3>🗺️ Regional Statistics</h3></div>
+        <div id="regional-stats"></div>
+      </div>
+
+      <!-- Status Distribution -->
+      <div class="card">
+        <div class="card-header"><h3>📊 Batch Status Distribution</h3></div>
+        <div id="status-dist"></div>
+      </div>
+    </div>
+
+    <!-- ── BATCH MONITOR ── -->
+    <div id="sec-batches" style="display:none;">
+      <div class="page-header">
+        <h2>🍯 Batch Monitor</h2>
+        <p>Search and inspect all honey batches</p>
+      </div>
+      <div class="card mb-3" style="padding:16px;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <input type="text" id="search-query" class="form-control" style="flex:2; min-width:200px;" placeholder="Search batch code, farmer, hive..."/>
+          <select id="search-status" class="form-control" style="flex:1; min-width:140px;">
+            <option value="">All Statuses</option>
+            <option>HARVESTED</option><option>LAB_PENDING</option><option>LAB_VERIFIED</option>
+            <option>LAB_REJECTED</option><option>PROCESSING</option><option>PROCESSED</option>
+            <option>DISTRIBUTED</option><option>RETAIL_READY</option>
+          </select>
+          <button class="btn btn-primary" onclick="searchBatches()">🔍 Search</button>
+          <button class="btn btn-secondary" onclick="clearSearch()">Clear</button>
+        </div>
+      </div>
+      <div id="batches-list"></div>
+    </div>
+
+    <!-- ── BATCH DETAIL ── -->
+    <div id="sec-batch-detail" style="display:none;">
+      <div class="page-header">
+        <button class="btn btn-ghost btn-sm mb-2" onclick="navigate('batches')">← Back to Batch Monitor</button>
+        <h2 id="detail-title">Batch Details</h2>
+      </div>
+      <div id="batch-detail-content"></div>
+    </div>
+
+    <!-- ── FARMERS ── -->
+    <div id="sec-farmers" style="display:none;">
+      <div class="page-header"><h2>🧑‍🌾 Registered Farmers</h2></div>
+      <div id="farmers-list"></div>
+    </div>
+
+    <!-- ── HIVES ── -->
+    <div id="sec-hives" style="display:none;">
+      <div class="page-header"><h2>🐝 All Hives</h2></div>
+      <div id="hives-list"></div>
+    </div>
+
+    <!-- ── BLOCKCHAIN LEDGER ── -->
+    <div id="sec-ledger" style="display:none;">
+      <div class="page-header">
+        <h2>⛓ Blockchain Ledger</h2>
+        <p>SHA-256 hash-linked tamper-evident record ledger</p>
+      </div>
+
+      <!-- Verification Result -->
+      <div id="verify-result" class="mb-3"></div>
+
+      <!-- Admin Actions -->
+      <div class="card mb-3" style="border-color: rgba(239,68,68,0.3);">
+        <div class="card-header">
+          <h3>🔐 Admin Actions</h3>
+          <span class="badge badge-danger">Admin Only</span>
+        </div>
+        <p class="text-sm text-muted mb-3">These actions are for SIH demonstration purposes only.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="verifyBlockchain()">🔍 Verify Blockchain Integrity</button>
+          <button class="btn btn-warning" onclick="simulateTampering()">🚨 Simulate Tampering</button>
+          <button class="btn btn-success" onclick="restoreDemo()">🔄 Restore Demo Data</button>
+        </div>
+      </div>
+
+      <!-- Ledger blocks -->
+      <div class="card">
+        <div class="card-header"><h3>All Ledger Blocks</h3><span id="block-count" class="badge badge-neutral"></span></div>
+        <div id="ledger-blocks"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+  requireAuth('admin');
+  populateNavUser();
+
+  const SECTIONS = ['overview','batches','batch-detail','farmers','hives','ledger'];
+
+  function navigate(section) {
+    SECTIONS.forEach(s => {
+      const el = document.getElementById('sec-'+s);
+      if (el) el.style.display = s===section?'block':'none';
+    });
+    document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+    document.querySelector(`.sidebar-link[data-section="${section}"]`)?.classList.add('active');
+    if (section==='overview')  loadOverview();
+    if (section==='batches')   { loadBatches(); }
+    if (section==='farmers')   loadFarmers();
+    if (section==='hives')     loadHives();
+    if (section==='ledger')    loadLedger();
+  }
+
+  // ── OVERVIEW ────────────────────────────────────────────────
+  async function loadOverview() {
+    try {
+      const stats = await apiFetch('/admin/stats');
+      document.getElementById('k-farmers').textContent  = stats.totalFarmers;
+      document.getElementById('k-hives').textContent    = stats.totalHives;
+      document.getElementById('k-batches').textContent  = stats.totalBatches;
+      document.getElementById('k-verified').textContent = stats.labVerified;
+      document.getElementById('k-rejected').textContent = stats.labRejected;
+      document.getElementById('k-retail').textContent   = stats.retailReady;
+      document.getElementById('k-blocks').textContent   = stats.totalBlocks;
+
+      // Regional
+      if (stats.regional && stats.regional.length > 0) {
+        const maxBatches = Math.max(...stats.regional.map(r=>Number(r.batch_count)));
+        document.getElementById('regional-stats').innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Region</th><th>Batches</th><th>Total Honey (kg)</th><th>Share</th></tr></thead>
+            <tbody>${stats.regional.map(r=>`<tr>
+              <td>${r.region}</td>
+              <td><strong>${r.batch_count}</strong></td>
+              <td>${r.total_kg ? Number(r.total_kg).toFixed(1) : '0'} kg</td>
+              <td>
+                <div class="stat-bar" style="width:120px;">
+                  <div class="stat-bar-fill" style="width:${Math.round((Number(r.batch_count)/maxBatches)*100)}%"></div>
+                </div>
+              </td>
+            </tr>`).join('')}</tbody>
+          </table></div>`;
+      } else {
+        document.getElementById('regional-stats').innerHTML = '<p class="text-muted">No regional data.</p>';
+      }
+
+      // Status distribution
+      if (stats.statusDist && stats.statusDist.length > 0) {
+        const maxCount = Math.max(...stats.statusDist.map(s=>Number(s.count)));
+        document.getElementById('status-dist').innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            ${stats.statusDist.map(s=>`
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:150px; font-size:13px;">${statusBadge(s.status)}</div>
+                <div class="stat-bar" style="flex:1;"><div class="stat-bar-fill" style="width:${Math.round((Number(s.count)/maxCount)*100)}%"></div></div>
+                <div style="width:40px; text-align:right; font-weight:700;">${s.count}</div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      // Auto-verify blockchain on overview
+      verifyBlockchainInline();
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  async function verifyBlockchainInline() {
+    const el = document.getElementById('blockchain-health-status');
+    try {
+      const result = await apiFetch('/ledger/verify');
+      el.innerHTML = result.valid
+        ? `<div class="integrity-badge valid">✅ Ledger Status: HEALTHY &nbsp;·&nbsp; Blocks: ${result.blocks} &nbsp;·&nbsp; Integrity: VERIFIED</div>`
+        : `<div class="integrity-badge invalid">🚨 Ledger Status: ALERT &nbsp;·&nbsp; Block #${result.failedBlock} TAMPERED &nbsp;·&nbsp; Integrity: COMPROMISED</div>`;
+    } catch(e) { el.innerHTML = '<p class="text-muted">Could not verify blockchain.</p>'; }
+  }
+
+  // ── BLOCKCHAIN VERIFY / TAMPER / RESTORE ────────────────────
+  async function verifyBlockchain() {
+    const resultDiv = document.getElementById('verify-result');
+    if (resultDiv) resultDiv.innerHTML = loadingHTML('Verifying...');
+    document.getElementById('blockchain-health-status')?.setAttribute('innerHTML', loadingHTML());
+
+    try {
+      const result = await apiFetch('/ledger/verify');
+      const html = result.valid
+        ? `<div class="alert alert-success" style="font-size:1.05rem;">
+             ✅ <strong>BLOCKCHAIN INTEGRITY VERIFIED</strong><br/>
+             All ${result.blocks} blocks are valid. Hash chain is intact.
+           </div>`
+        : `<div class="alert alert-danger" style="font-size:1.05rem;">
+             🚨 <strong>TAMPERING DETECTED — Block #${result.failedBlock}</strong><br/>
+             <div style="margin-top:10px; font-size:13px;">
+               <div class="text-muted mb-1">Stored Hash:</div>
+               <div class="hash-display mb-2">${result.storedHash || '—'}</div>
+               <div class="text-muted mb-1">Recalculated Hash:</div>
+               <div class="hash-display mb-2">${result.calculatedHash || '—'}</div>
+               <strong>Blockchain Integrity: FAILED</strong>
+             </div>
+           </div>`;
+      if (resultDiv) resultDiv.innerHTML = html;
+      verifyBlockchainInline();
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  async function simulateTampering() {
+    if (!confirm('This will modify a ledger block to demonstrate tamper detection. Continue?')) return;
+    try {
+      const result = await apiFetch('/admin/simulate-tampering', { method:'POST', body: JSON.stringify({}) });
+      showToast(`Block #${result.blockNumber} tampered! Now run Verify Integrity.`, 'warning', 6000);
+      loadLedger();
+      const resultDiv = document.getElementById('verify-result');
+      if (resultDiv) resultDiv.innerHTML = `<div class="alert alert-warning">⚠️ Block #${result.blockNumber} has been tampered. Click "Verify Blockchain Integrity" to detect it.</div>`;
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  async function restoreDemo() {
+    if (!confirm('This will reset ALL demo data and rebuild the blockchain ledger. Continue?')) return;
+    showToast('Restoring demo data...', 'info', 3000);
+    try {
+      const result = await apiFetch('/admin/restore-demo', { method:'POST', body: JSON.stringify({}) });
+      showToast(result.message, 'success', 5000);
+      const resultDiv = document.getElementById('verify-result');
+      if (resultDiv) resultDiv.innerHTML = '';
+      loadLedger();
+      loadOverview();
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  // ── LEDGER ──────────────────────────────────────────────────
+  async function loadLedger() {
+    document.getElementById('ledger-blocks').innerHTML = loadingHTML('Loading ledger...');
+    try {
+      const blocks = await apiFetch('/ledger');
+      document.getElementById('block-count').textContent = `${blocks.length} blocks`;
+
+      if (blocks.length === 0) {
+        document.getElementById('ledger-blocks').innerHTML = emptyHTML('⛓','No blocks in ledger.');
+        return;
+      }
+
+      document.getElementById('ledger-blocks').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:12px; padding:16px;">
+          ${blocks.map(b => `
+            <div class="block-card">
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+                <div class="block-number">⛓ Block #${b.block_number}</div>
+                <span class="badge badge-info">${b.event_type.replace(/_/g,' ')}</span>
+                <span class="text-xs text-muted">Batch #${b.batch_id}</span>
+                <span class="text-xs text-muted" style="margin-left:auto;">${fmtDateTime(b.timestamp)}</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                  <div class="text-xs text-muted mb-1">Previous Hash:</div>
+                  <div class="hash-display" style="font-size:10px;">${b.previous_hash}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-muted mb-1">Current Hash:</div>
+                  <div class="hash-display" style="font-size:10px;">${b.current_hash}</div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  // ── BATCH MONITOR ────────────────────────────────────────────
+  async function loadBatches(search='', status='') {
+    document.getElementById('batches-list').innerHTML = loadingHTML('Loading batches...');
+    try {
+      const params = new URLSearchParams();
+      if (search) params.set('search', search);
+      if (status) params.set('status', status);
+      const batches = await apiFetch(`/admin/batches${params.toString() ? '?'+params : ''}`);
+      if (batches.length === 0) { document.getElementById('batches-list').innerHTML = emptyHTML('🍯','No batches found.'); return; }
+      document.getElementById('batches-list').innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Batch Code</th><th>Farmer</th><th>Location</th><th>Hive</th><th>Type</th><th>Qty</th><th>Harvest</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${batches.map(b=>`<tr>
+            <td><strong>${b.batch_code}</strong></td>
+            <td>${b.farmer_name}</td>
+            <td>${b.farm_location || '—'}</td>
+            <td>${b.hive_code}</td>
+            <td>${b.honey_type}</td>
+            <td>${b.quantity} kg</td>
+            <td>${fmtDate(b.harvest_date)}</td>
+            <td>${statusBadge(b.status)}</td>
+            <td><button class="btn btn-ghost btn-sm" onclick="viewBatch(${b.id})">View</button></td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  function searchBatches() {
+    loadBatches(document.getElementById('search-query').value, document.getElementById('search-status').value);
+  }
+
+  function clearSearch() {
+    document.getElementById('search-query').value='';
+    document.getElementById('search-status').value='';
+    loadBatches();
+  }
+
+  // ── BATCH DETAIL ─────────────────────────────────────────────
+  async function viewBatch(id) {
+    SECTIONS.forEach(s => {
+      const el = document.getElementById('sec-'+s);
+      if (el) el.style.display = s==='batch-detail'?'block':'none';
+    });
+    document.getElementById('batch-detail-content').innerHTML = loadingHTML('Loading batch details...');
+    try {
+      const data = await apiFetch(`/batches/${id}`);
+      document.getElementById('detail-title').textContent = `Batch ${data.batch_code}`;
+
+      // Run integrity check for this specific display
+      const integrityResult = await apiFetch('/ledger/verify');
+
+      document.getElementById('batch-detail-content').innerHTML = `
+        <div class="grid-2 mb-3">
+          <div class="card">
+            <div class="card-header"><h3>Batch Info</h3>${statusBadge(data.status)}</div>
+            <table style="width:100%; font-size:14px;"><tbody>
+              <tr><td class="text-muted" style="padding:6px 0;">Batch Code</td><td><strong>${data.batch_code}</strong></td></tr>
+              <tr><td class="text-muted">Honey Type</td><td>${data.honey_type}</td></tr>
+              <tr><td class="text-muted">Flower Source</td><td>${data.flower_source}</td></tr>
+              <tr><td class="text-muted">Harvest Date</td><td>${fmtDate(data.harvest_date)}</td></tr>
+              <tr><td class="text-muted">Quantity</td><td>${data.quantity} kg</td></tr>
+              <tr><td class="text-muted">Hive</td><td>${data.hive_code}</td></tr>
+              <tr><td class="text-muted">Farmer</td><td>${data.farmer_name} (${data.farmer_code})</td></tr>
+              <tr><td class="text-muted">Location</td><td>${data.farm_location || '—'}</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Lab Test Results</h3></div>
+            ${data.lab_test ? `
+              <div class="alert ${data.lab_test.result==='PASS'?'alert-success':'alert-danger'}">
+                ${data.lab_test.result==='PASS'?'✅ PASSED':'❌ REJECTED'}
+              </div>
+              <table style="width:100%; font-size:14px;"><tbody>
+                <tr><td class="text-muted">Moisture</td><td>${data.lab_test.moisture}%</td></tr>
+                <tr><td class="text-muted">HMF</td><td>${data.lab_test.hmf} mg/kg</td></tr>
+                <tr><td class="text-muted">Sugar Profile</td><td>${data.lab_test.sugar_profile||'—'}</td></tr>
+                <tr><td class="text-muted">Adulteration</td><td>${data.lab_test.adulteration_status||'—'}</td></tr>
+                <tr><td class="text-muted">Lab</td><td>${data.lab_test.lab_name||'—'}</td></tr>
+                <tr><td class="text-muted">Notes</td><td>${data.lab_test.notes||'—'}</td></tr>
+              </tbody></table>` : '<p class="text-muted">No lab test yet.</p>'}
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header"><h3>⛓ Blockchain Integrity</h3>
+            <button class="btn btn-primary btn-sm" onclick="verifyBlockchain()">Verify</button>
+          </div>
+          ${integrityResult.valid
+            ? `<div class="alert alert-success">✅ Blockchain integrity verified — all records intact.</div>`
+            : `<div class="alert alert-danger">🚨 Blockchain integrity compromised at Block #${integrityResult.failedBlock}!</div>`}
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header"><h3>📋 Supply Chain Timeline</h3></div>
+          ${renderTimeline(data.supply_chain)}
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>⛓ Ledger Blocks for This Batch</h3></div>
+          <div style="padding:16px;">${renderLedgerBlocks(data.ledger)}</div>
+        </div>`;
+    } catch(e) { document.getElementById('batch-detail-content').innerHTML=emptyHTML('❌','Error loading batch'); showToast(e.message,'error'); }
+  }
+
+  // ── FARMERS ─────────────────────────────────────────────────
+  async function loadFarmers() {
+    document.getElementById('farmers-list').innerHTML = loadingHTML();
+    try {
+      const farmers = await apiFetch('/admin/farmers');
+      if (farmers.length===0) { document.getElementById('farmers-list').innerHTML = emptyHTML('🧑‍🌾','No farmers registered.'); return; }
+      document.getElementById('farmers-list').innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Farmer Code</th><th>Location</th><th>Phone</th></tr></thead>
+          <tbody>${farmers.map(f=>`<tr>
+            <td><strong>${f.name}</strong></td>
+            <td>${f.email}</td>
+            <td><span class="badge badge-neutral">${f.farmer_code}</span></td>
+            <td>📍 ${f.location}</td>
+            <td>${f.phone||'—'}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  // ── HIVES ────────────────────────────────────────────────────
+  async function loadHives() {
+    document.getElementById('hives-list').innerHTML = loadingHTML();
+    try {
+      const hives = await apiFetch('/hives');
+      if (hives.length===0) { document.getElementById('hives-list').innerHTML = emptyHTML('🐝','No hives.'); return; }
+      document.getElementById('hives-list').innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Hive Code</th><th>Farmer</th><th>Location</th><th>Temperature</th><th>Humidity</th><th>Colony</th><th>Disease</th></tr></thead>
+          <tbody>${hives.map(h=>`<tr>
+            <td><strong>${h.hive_code}</strong></td>
+            <td>${h.farmer_name||'—'}</td>
+            <td>${h.farmer_location||'—'}</td>
+            <td>${h.temperature}°C</td>
+            <td>${h.humidity}%</td>
+            <td><span class="badge ${h.colony_status==='Healthy'?'badge-success':h.colony_status==='Moderate'?'badge-warning':'badge-danger'}">${h.colony_status}</span></td>
+            <td>${h.disease_status}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch(e) { showToast(e.message,'error'); }
+  }
+
+  // Add key listener for search
+  document.getElementById('search-query')?.addEventListener('keydown', e => { if(e.key==='Enter') searchBatches(); });
+
+  loadOverview();
+</script>
+</body>
+</html>
